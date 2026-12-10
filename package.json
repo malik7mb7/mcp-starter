@@ -1,0 +1,21 @@
+{
+  "name": "mcp-starter",
+  "version": "0.1.0",
+  "description": "Two minimal MCP servers in TypeScript and Python, with tests and a permissions manifest check, to start your own server from.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "malik7mb7",
+  "homepage": "https://github.com/malik7mb7/mcp-starter#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/malik7mb7/mcp-starter.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"scripts/*.test.mjs\"",
+    "readme:check": "node scripts/readme-check.mjs README.md"
+  }
+}

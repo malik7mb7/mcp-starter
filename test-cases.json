@@ -1,0 +1,16 @@
+{
+  "word_count": [
+    { "text": "", "words": 0, "characters": 0, "lines": 0 },
+    { "text": "   ", "words": 0, "characters": 3, "lines": 1 },
+    { "text": "hello world", "words": 2, "characters": 11, "lines": 1 },
+    { "text": "one\ntwo\n", "words": 2, "characters": 8, "lines": 2 },
+    { "text": "one\r\ntwo", "words": 2, "characters": 8, "lines": 2 },
+    { "text": "\n\n", "words": 0, "characters": 2, "lines": 2 },
+    { "text": "مرحبا بالعالم", "words": 2, "characters": 13, "lines": 1 },
+    { "text": "a\u00a0b\u3000c", "words": 3, "characters": 5, "lines": 1 },
+    { "text": "a\u001cb\ufeffc\u0085d", "words": 1, "characters": 7, "lines": 1 },
+    { "text": "👍 👍", "words": 2, "characters": 3, "lines": 1 }
+  ],
+  "bad_note_names": ["", "A", "-a", "a b", "a_b", "a.txt", "../a", "a/b", "a\\b", "a\n", "con", "nul", "com1", "lpt9"],
+  "good_note_names": ["a", "1", "shopping-list", "console", "com10"]
+}

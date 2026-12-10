@@ -1,0 +1,72 @@
+// Round trip over stdio: a real client talks to the built server in a child process.
+
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, before, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { Client } from "@modelcontextprotocol/client";
+import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
+
+import { cases } from "./helpers.js";
+
+const client = new Client({ name: "test", version: "0.1.0" });
+let dir: string;
+
+before(async () => {
+  dir = await mkdtemp(join(tmpdir(), "mcp-starter-"));
+  await client.connect(
+    new StdioClientTransport({
+      command: process.execPath,
+      args: [fileURLToPath(new URL("../src/server.js", import.meta.url))],
+      env: { MCP_NOTES_DIR: dir },
+    }),
+  );
+});
+after(async () => {
+  await client.close();
+  await rm(dir, { recursive: true, force: true });
+});
+
+const call = (name: string, args: Record<string, unknown>) => client.callTool({ name, arguments: args });
+const textOf = (result: Awaited<ReturnType<typeof call>>) =>
+  result.content.map((block) => (block.type === "text" ? block.text : "")).join("");
+
+test("lists exactly the two tools, with their hints", async () => {
+  const { tools } = await client.listTools();
+  assert.deepEqual(
+    tools.map((tool) => [tool.name, tool.annotations?.readOnlyHint]),
+    [["word_count", true], ["save_note", false]],
+  );
+});
+
+test("word_count returns the shared cases", async () => {
+  for (const { text, ...expected } of cases.word_count) {
+    const result = await call("word_count", { text });
+    assert.deepEqual(result.structuredContent, expected, JSON.stringify(text));
+    assert.deepEqual(JSON.parse(textOf(result)), expected);
+  }
+});
+
+test("save_note writes into MCP_NOTES_DIR and refuses a second write", async () => {
+  const first = await call("save_note", { name: "hello", text: "Hello" });
+  assert.deepEqual(first.structuredContent, { file: "hello.txt", characters: 5 });
+  assert.equal(await readFile(join(dir, "hello.txt"), "utf8"), "Hello");
+
+  const second = await call("save_note", { name: "hello", text: "Again" });
+  assert.equal(second.isError, true);
+  assert.equal(textOf(second), 'Note "hello" already exists. Pick another name.');
+});
+
+test("save_note rejects a path as a name", async () => {
+  const result = await call("save_note", { name: "../escape", text: "x" });
+  assert.equal(result.isError, true);
+  await assert.rejects(readFile(join(dir, "..", "escape.txt")), { code: "ENOENT" });
+});
+
+test("a missing argument is an error result, and the server stays up", async () => {
+  const result = await call("word_count", {});
+  assert.equal(result.isError, true);
+  assert.equal((await call("word_count", { text: "still here" })).isError, undefined);
+});

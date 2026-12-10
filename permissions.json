@@ -1,0 +1,14 @@
+{
+  "tools": {
+    "word_count": {
+      "reads": [],
+      "writes": [],
+      "calls": []
+    },
+    "save_note": {
+      "reads": [],
+      "writes": ["new .txt files in $MCP_NOTES_DIR (default: ~/.mcp-starter/notes)"],
+      "calls": []
+    }
+  }
+}

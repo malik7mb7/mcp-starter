@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mcp-starter-python"
+version = "0.1.0"
+description = "Minimal MCP server in Python with two example tools."
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "malik7mb7" }]
+dependencies = ["mcp>=2.3,<3"]
+# Stops an upload to PyPI by accident. Remove it, and rename the project, to publish.
+classifiers = ["Private :: Do Not Upload"]
+
+[project.scripts]
+mcp-starter = "mcp_starter.server:main"
+
+[project.urls]
+Homepage = "https://github.com/malik7mb7/mcp-starter"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mcp_starter"]

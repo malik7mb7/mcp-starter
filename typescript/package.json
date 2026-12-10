@@ -1,0 +1,35 @@
+{
+  "name": "mcp-starter-typescript",
+  "version": "0.1.0",
+  "description": "Minimal MCP server in TypeScript with two example tools.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "malik7mb7",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "mcp-starter": "dist/src/server.js"
+  },
+  "files": [
+    "dist/src/server.js",
+    "dist/src/tools.js"
+  ],
+  "scripts": {
+    "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc",
+    "start": "node dist/src/server.js",
+    "test": "npm run build && node --test \"dist/test/*.test.js\"",
+    "check:permissions": "npm run build && node dist/src/check-permissions.js",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.5.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.5.0",
+    "@types/node": "^22.20.8",
+    "typescript": "^7.0.2"
+  }
+}
