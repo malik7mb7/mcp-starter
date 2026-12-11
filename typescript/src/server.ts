@@ -1,14 +1,18 @@
 #!/usr/bin/env node
 // MCP server over stdio. stdout carries the protocol: log with console.error only.
 
+import { readFileSync } from "node:fs";
 import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import * as z from "zod/v4";
 
 import { MAX_NOTE_CHARACTERS, NOTE_NAME, saveNote, wordCount } from "./tools.js";
 
+// One source for the version: package.json, which npm always packs. This file runs as dist/src/server.js.
+const { version } = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as { version: string };
+
 function createServer(): McpServer {
-  const server = new McpServer({ name: "mcp-starter", version: "0.1.0" });
+  const server = new McpServer({ name: "mcp-starter", version });
 
   // Every tool registered here must also be listed in ../permissions.json.
   server.registerTool(

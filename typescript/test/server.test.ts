@@ -1,6 +1,7 @@
 // Round trip over stdio: a real client talks to the built server in a child process.
 
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -32,6 +33,11 @@ after(async () => {
 const call = (name: string, args: Record<string, unknown>) => client.callTool({ name, arguments: args });
 const textOf = (result: Awaited<ReturnType<typeof call>>) =>
   result.content.map((block) => (block.type === "text" ? block.text : "")).join("");
+
+test("reports the version of package.json as the server version", () => {
+  const { version } = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as { version: string };
+  assert.deepEqual(client.getServerVersion(), { name: "mcp-starter", version });
+});
 
 test("lists exactly the two tools, with their hints", async () => {
   const { tools } = await client.listTools();

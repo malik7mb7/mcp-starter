@@ -41,7 +41,7 @@ mcp-starter/
 | TypeScript | Node.js 22 or newer and npm. |
 | Python | Python 3.10 or newer. |
 
-CI is configured to test Node.js 22 and 24, and Python 3.10 and 3.14, on Ubuntu and Windows.
+CI tests Node.js 22 and 24 on Ubuntu, Windows and macOS, and Python 3.10 and 3.14 on Ubuntu and Windows (and Python 3.14 on macOS).
 
 ## Quick start
 
@@ -285,7 +285,7 @@ Keep the `repository` job in `ci.yml` in both cases. It uses Node.js to test the
 
 Replace the name `mcp-starter` and the author with your own:
 
-- `typescript/package.json` (`name`, `bin`, `author`) and `typescript/src/server.ts` (server name and version).
+- `typescript/package.json` (`name`, `bin`, `author`) and `typescript/src/server.ts` (server name). The server reads its version from `typescript/package.json`.
 - `python/pyproject.toml` (`name`, `authors`, `urls`, `scripts`), `python/src/mcp_starter/server.py` (server name) and `__init__.py` (version).
 - The default notes folder in `tools.ts` or `tools.py`, and its description in `permissions.json`.
 - The root `package.json`, `.github/FUNDING.yml`, the issue templates, `SECURITY.md` and `CHANGELOG.md`.
@@ -300,7 +300,7 @@ Before you add a secret:
 1. Rename the package (`name` in `typescript/package.json` or `python/pyproject.toml`) to a name you can publish. After renaming the npm package, run `npm install` to update the lock file.
 2. For npm, remove `"private": true` from `typescript/package.json`.
 3. For PyPI, remove the `Private :: Do Not Upload` classifier from `python/pyproject.toml`.
-4. Set the version in the package files. The tag does not change it.
+4. Set the version in the package files and in `CHANGELOG.md`. The tag does not change it: the release workflow stops when the tag does not match the version in `typescript/package.json` and `python/pyproject.toml`, and `npm test` checks that every copy of the version agrees.
 5. Add the repository secret `NPM_TOKEN` or `PYPI_API_TOKEN`.
 
 See also [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md).

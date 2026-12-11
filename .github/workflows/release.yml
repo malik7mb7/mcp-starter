@@ -10,7 +10,27 @@ permissions:
   contents: read
 
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      # Stops the release when the tag does not match the version in the package files.
+      - name: Tag matches the package versions
+        run: |
+          want="${GITHUB_REF_NAME#v}"
+          want="${want//./\\.}"
+          for file in typescript/package.json python/pyproject.toml; do
+            if [ -f "$file" ] && ! grep -Eq "^ *\"?version\"? *[:=] *\"$want\"" "$file"; then
+              echo "::error file=$file::The tag $GITHUB_REF_NAME does not match the version in $file."
+              exit 1
+            fi
+          done
+
   test:
+    needs: version
     uses: ./.github/workflows/ci.yml
 
   build:
@@ -18,10 +38,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
       - uses: actions/setup-python@v7
@@ -56,7 +76,7 @@ jobs:
         with:
           name: npm-package
       - if: env.HAS_TOKEN == 'true'
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v5
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
@@ -80,8 +100,7 @@ jobs:
           name: python-package
           path: dist
       - if: env.HAS_TOKEN == 'true'
-        # v1.14.3, pinned to the commit because the step receives the token.
-        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+        uses: pypa/gh-action-pypi-publish@release/v1
         with:
           password: ${{ secrets.PYPI_API_TOKEN }}
           # Attestations need PyPI trusted publishing, not an API token.
