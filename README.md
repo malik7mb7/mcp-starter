@@ -150,7 +150,7 @@ Saves a new text file. Called with `{"name": "shopping-list", "text": "milk\nbre
 
 | Behaviour | Rule |
 |---|---|
-| Folder | `MCP_NOTES_DIR` if it is set and not empty, otherwise `~/.mcp-starter/notes`. It is created when missing. |
+| Folder | `MCP_NOTES_DIR` if it is set and not empty, otherwise `~/.mcp-starter/notes`. It is created when missing. `MCP_NOTES_DIR` must be a full path: a relative path, or one that starts with `~`, is refused, because the host decides the folder the server runs in. On Windows the path must start with a drive (`C:\`) or a server name (`\\server\share`). |
 | Name | 1 to 64 lowercase letters, digits or dashes, starting with a letter or digit. No extension; `.txt` is added. |
 | Reserved names | `con`, `prn`, `aux`, `nul`, `com0` to `com9` and `lpt0` to `lpt9` are rejected on every system. |
 | Overwriting | Never. Anything already at that path (a file, a folder or a link) is reported as an existing note and left as it is. |
@@ -161,6 +161,7 @@ A rejected call returns a result with `isError: true` and a message. From the Ty
 ```text
 Note "shopping-list" already exists. Pick another name.
 "con" is a reserved name on Windows. Pick another name.
+MCP_NOTES_DIR must be a full path, such as /home/me/notes or C:\notes.
 The note is too long: 10001 characters, the limit is 10000.
 ```
 
@@ -215,7 +216,7 @@ def reverse_text(text: str) -> dict[str, str]:
     return {"reversed": text[::-1]}
 ```
 
-For anything larger, put the logic in `tools.ts` or `tools.py` and keep the server file to registration. Two rules apply:
+For anything larger, put the logic in `tools.ts` or `tools.py` and keep the server file to registration. These rules apply:
 
 - Standard output carries the protocol. Log with `console.error` in TypeScript, or to standard error in Python.
 - To show an error message to the client, throw an `Error` in TypeScript, or raise `ToolError` in Python (see `save_note`).

@@ -3,6 +3,7 @@
 import logging
 import os
 import re
+import sys
 from pathlib import Path
 from typing import TypedDict
 
@@ -10,6 +11,8 @@ NOTE_NAME = r"^[a-z0-9][a-z0-9-]{0,63}$"
 MAX_NOTE_CHARACTERS = 10_000
 # Windows treats these names as devices, whatever the extension.
 RESERVED_NAMES = re.compile(r"con|prn|aux|nul|com[0-9]|lpt[0-9]")
+# On Windows a full path starts with a drive or a server name, as in the TypeScript server.
+WINDOWS_FULL_PATH = re.compile(r"[a-zA-Z]:[\\/]|[\\/]{2}[^\\/]")
 # Listed one by one so that the TypeScript server counts words the same way.
 WORD = re.compile(r"[^ \t\n\r\f\v\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+")
 
@@ -40,6 +43,19 @@ def word_count(text: str) -> WordCount:
     }
 
 
+def is_full_path(path: "str | os.PathLike[str]", platform: str = sys.platform) -> bool:
+    """True for a full path.
+
+    A relative path, or one that starts with "~", would be read against the folder
+    the host starts the server in. On Windows a path also needs a drive or a server
+    name: "\\notes" depends on the current drive.
+    """
+    path = os.fspath(path)
+    if platform != "win32":
+        return path.startswith("/")
+    return WINDOWS_FULL_PATH.match(path) is not None
+
+
 def notes_dir(env: "os._Environ[str] | dict[str, str] | None" = None) -> Path:
     env = os.environ if env is None else env
     return Path(env.get("MCP_NOTES_DIR") or Path.home() / ".mcp-starter" / "notes")
@@ -53,9 +69,11 @@ def save_note(name: str, text: str, directory: Path | None = None) -> SavedNote:
         raise ToolFailure("Use 1 to 64 lowercase letters, digits or dashes, starting with a letter or digit.")
     if RESERVED_NAMES.fullmatch(name):
         raise ToolFailure(f'"{name}" is a reserved name on Windows. Pick another name.')
+    directory = notes_dir() if directory is None else directory
+    if not is_full_path(directory):
+        raise ToolFailure("MCP_NOTES_DIR must be a full path, such as /home/me/notes or C:\\notes.")
     if len(text) > MAX_NOTE_CHARACTERS:
         raise ToolFailure(f"The note is too long: {len(text)} characters, the limit is {MAX_NOTE_CHARACTERS}.")
-    directory = notes_dir() if directory is None else directory
     file = f"{name}.txt"
     path = directory / file
     exists = f'Note "{name}" already exists. Pick another name.'

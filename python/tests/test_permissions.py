@@ -55,7 +55,7 @@ class PermissionsTest(unittest.TestCase):
             self.assertEqual(len(check_permissions({"tools": {"a": entry}}, ["a"])), 1, repr(blank))
 
     def test_parse_manifest_rejects_a_repeated_key(self):
-        for text in ('{"tools":{"a":{},"a":{}}}', '{"tools":{},"tools":{}}', '{"a":[{"b":1,"\u0062" : 2}]}'):
+        for text in ('{"tools":{"a":{},"a":{}}}', '{"tools":{},"tools":{}}', '{"a":[{"b":1,"\\u0062" : 2}]}'):
             with self.subTest(text=text), self.assertRaisesRegex(ValueError, "repeats the key"):
                 parse_manifest(text)
         fine = '{"a":{"a":"}","b":["a","a"]},"b":[{"a":1},{"a":2}]}'

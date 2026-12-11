@@ -12,5 +12,13 @@
     { "text": "👍 👍", "words": 2, "characters": 3, "lines": 1 }
   ],
   "bad_note_names": ["", "A", "-a", "a b", "a_b", "a.txt", "../a", "a/b", "a\\b", "a\n", "con", "nul", "com1", "lpt9"],
-  "good_note_names": ["a", "1", "shopping-list", "console", "com10"]
+  "good_note_names": ["a", "1", "shopping-list", "console", "com10"],
+  "full_paths": {
+    "posix": ["/", "/home/me/notes"],
+    "win32": ["C:\\notes", "c:/notes", "\\\\server\\share", "//server/share"]
+  },
+  "partial_paths": {
+    "posix": ["", "notes", "./notes", "../notes", "~/notes", "C:\\notes"],
+    "win32": ["", "notes", "~\\notes", "..\\notes", "\\notes", "/notes", "C:notes", "\\\\", "\\\\\\server"]
+  }
 }

@@ -16,8 +16,11 @@ jobs:
   build:
     needs: test
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -42,6 +45,7 @@ jobs:
   publish-npm:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       HAS_TOKEN: ${{ secrets.NPM_TOKEN != '' }}
     steps:
@@ -64,6 +68,7 @@ jobs:
   publish-pypi:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       HAS_TOKEN: ${{ secrets.PYPI_API_TOKEN != '' }}
     steps:

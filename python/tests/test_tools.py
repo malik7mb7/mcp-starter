@@ -1,8 +1,9 @@
+import os
 import tempfile
 import unittest
 from pathlib import Path
 
-from mcp_starter.tools import MAX_NOTE_CHARACTERS, ToolFailure, notes_dir, save_note, word_count
+from mcp_starter.tools import MAX_NOTE_CHARACTERS, ToolFailure, is_full_path, notes_dir, save_note, word_count
 
 from .cases import CASES
 
@@ -23,6 +24,24 @@ class ToolsTest(unittest.TestCase):
         fallback = Path.home() / ".mcp-starter" / "notes"
         self.assertEqual(notes_dir({}), fallback)
         self.assertEqual(notes_dir({"MCP_NOTES_DIR": ""}), fallback)
+
+    def test_is_full_path_matches_the_shared_cases_for_each_system(self):
+        for platform, system in (("posix", "linux"), ("win32", "win32")):
+            for path in CASES["full_paths"][platform]:
+                with self.subTest(platform=platform, path=path):
+                    self.assertTrue(is_full_path(path, system))
+            for path in CASES["partial_paths"][platform]:
+                with self.subTest(platform=platform, path=path):
+                    self.assertFalse(is_full_path(path, system))
+
+    def test_save_note_refuses_a_folder_that_is_not_a_full_path_and_writes_nothing(self):
+        for partial in ("rel-notes-py", "~/rel-notes-py"):
+            with self.subTest(partial=partial), self.assertRaisesRegex(
+                ToolFailure, r"^MCP_NOTES_DIR must be a full path, such as /home/me/notes or C:\\notes\.$"
+            ):
+                save_note("note", "x", Path(partial))
+        self.assertFalse(os.path.lexists("rel-notes-py"))
+        self.assertFalse(os.path.lexists("~"))
 
     def test_save_note_creates_the_folder_and_writes_the_exact_text(self):
         notes = self.dir / "new" / "folder"

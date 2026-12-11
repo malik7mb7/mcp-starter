@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 
-import { MAX_NOTE_CHARACTERS, notesDir, saveNote, ToolFailure, wordCount } from "../src/tools.js";
+import { isFullPath, MAX_NOTE_CHARACTERS, notesDir, saveNote, ToolFailure, wordCount } from "../src/tools.js";
 import { cases } from "./helpers.js";
 
 let dir: string;
@@ -24,6 +25,22 @@ test("notesDir uses MCP_NOTES_DIR, else a folder in the home directory", () => {
   const fallback = join(homedir(), ".mcp-starter", "notes");
   assert.equal(notesDir({}), fallback);
   assert.equal(notesDir({ MCP_NOTES_DIR: "" }), fallback);
+});
+
+test("isFullPath matches the shared cases for each system", () => {
+  for (const platform of ["posix", "win32"] as const) {
+    const system = platform === "posix" ? "linux" : "win32";
+    for (const path of cases.full_paths[platform]) assert.equal(isFullPath(path, system), true, `${platform} ${JSON.stringify(path)}`);
+    for (const path of cases.partial_paths[platform]) assert.equal(isFullPath(path, system), false, `${platform} ${JSON.stringify(path)}`);
+  }
+});
+
+test("saveNote refuses a folder that is not a full path and writes nothing", async () => {
+  for (const partial of ["rel-notes-ts", "~/rel-notes-ts"]) {
+    await assert.rejects(saveNote("note", "x", partial), new ToolFailure("MCP_NOTES_DIR must be a full path, such as /home/me/notes or C:\\notes."));
+  }
+  assert.equal(existsSync("rel-notes-ts"), false);
+  assert.equal(existsSync("~"), false);
 });
 
 test("saveNote creates the folder and writes the exact text", async () => {

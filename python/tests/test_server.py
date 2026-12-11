@@ -53,6 +53,25 @@ class ServerTest(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(result.is_error)
         self.assertFalse((self.dir.parent / "escape.txt").exists())
 
+    async def test_save_note_refuses_a_notes_folder_that_is_not_a_full_path(self):
+        # The host decides the working folder, so a relative folder would land anywhere.
+        cwd = tempfile.TemporaryDirectory()
+        self.addCleanup(cwd.cleanup)
+        server = StdioServerParameters(
+            command=sys.executable,
+            args=["-m", "mcp_starter.server"],
+            env={"MCP_NOTES_DIR": "~/notes"},
+            cwd=cwd.name,
+        )
+        async with Client(server) as client:
+            result = await client.call_tool("save_note", {"name": "lost", "text": "x"})
+        self.assertTrue(result.is_error)
+        self.assertEqual(
+            result.content[0].text,
+            "Error executing tool save_note: MCP_NOTES_DIR must be a full path, such as /home/me/notes or C:\\notes.",
+        )
+        self.assertEqual(list(Path(cwd.name).iterdir()), [])
+
     async def test_a_missing_argument_is_an_error_result_and_the_server_stays_up(self):
         async with Client(self.server) as client:
             result = await client.call_tool("word_count", {})

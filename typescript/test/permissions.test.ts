@@ -58,7 +58,7 @@ test("white space of either language does not describe anything", () => {
 });
 
 test("parseManifest rejects a repeated key", () => {
-  const repeated = ['{"tools":{"a":{},"a":{}}}', '{"tools":{},"tools":{}}', '{"a":[{"b":1,"\u0062" : 2}]}'];
+  const repeated = ['{"tools":{"a":{},"a":{}}}', '{"tools":{},"tools":{}}', '{"a":[{"b":1,"\\u0062" : 2}]}'];
   for (const text of repeated) assert.throws(() => parseManifest(text), /repeats the key/, text);
   const fine = '{"a":{"a":"}","b":["a","a"]},"b":[{"a":1},{"a":"{~~"x~~":"}]}'.replaceAll("~~", String.fromCharCode(92));
   assert.deepEqual(parseManifest(fine), JSON.parse(fine));

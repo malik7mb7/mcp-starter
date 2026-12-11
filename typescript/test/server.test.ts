@@ -1,7 +1,7 @@
 // Round trip over stdio: a real client talks to the built server in a child process.
 
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
@@ -63,6 +63,29 @@ test("save_note rejects a path as a name", async () => {
   const result = await call("save_note", { name: "../escape", text: "x" });
   assert.equal(result.isError, true);
   await assert.rejects(readFile(join(dir, "..", "escape.txt")), { code: "ENOENT" });
+});
+
+test("save_note refuses MCP_NOTES_DIR that is not a full path", async () => {
+  // The host decides the working folder, so a relative folder would land anywhere.
+  const cwd = await mkdtemp(join(tmpdir(), "mcp-starter-cwd-"));
+  const other = new Client({ name: "test", version: "0.1.0" });
+  try {
+    await other.connect(
+      new StdioClientTransport({
+        command: process.execPath,
+        args: [fileURLToPath(new URL("../src/server.js", import.meta.url))],
+        env: { MCP_NOTES_DIR: "~/notes" },
+        cwd,
+      }),
+    );
+    const result = await other.callTool({ name: "save_note", arguments: { name: "lost", text: "x" } });
+    assert.equal(result.isError, true);
+    assert.equal(textOf(result), "MCP_NOTES_DIR must be a full path, such as /home/me/notes or C:\\notes.");
+    assert.deepEqual(await readdir(cwd), []);
+  } finally {
+    await other.close();
+    await rm(cwd, { recursive: true, force: true });
+  }
 });
 
 test("a missing argument is an error result, and the server stays up", async () => {

@@ -2,7 +2,7 @@
 
 import { lstat, mkdir, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join, posix } from "node:path";
 
 export const NOTE_NAME = /^[a-z0-9][a-z0-9-]{0,63}$/;
 export const MAX_NOTE_CHARACTERS = 10_000;
@@ -23,6 +23,16 @@ export function wordCount(text: string): { words: number; characters: number; li
   };
 }
 
+/**
+ * True for a full path. A relative path, or one that starts with "~", would be read
+ * against the folder the host starts the server in. On Windows a path also needs a
+ * drive or a server name, as in Python: "\notes" depends on the current drive.
+ */
+export function isFullPath(path: string, platform: NodeJS.Platform = process.platform): boolean {
+  if (platform !== "win32") return posix.isAbsolute(path);
+  return /^([a-zA-Z]:[\\/]|[\\/]{2}[^\\/])/.test(path);
+}
+
 export function notesDir(env: NodeJS.ProcessEnv = process.env): string {
   return env.MCP_NOTES_DIR || join(homedir(), ".mcp-starter", "notes");
 }
@@ -32,6 +42,7 @@ export async function saveNote(name: string, text: string, dir = notesDir()): Pr
   // The name becomes a file name, so check it here too, not only in the input schema.
   if (!NOTE_NAME.test(name)) throw new ToolFailure("Use 1 to 64 lowercase letters, digits or dashes, starting with a letter or digit.");
   if (RESERVED_NAMES.test(name)) throw new ToolFailure(`"${name}" is a reserved name on Windows. Pick another name.`);
+  if (!isFullPath(dir)) throw new ToolFailure("MCP_NOTES_DIR must be a full path, such as /home/me/notes or C:\\notes.");
   const characters = [...text].length;
   if (characters > MAX_NOTE_CHARACTERS) {
     throw new ToolFailure(`The note is too long: ${characters} characters, the limit is ${MAX_NOTE_CHARACTERS}.`);
